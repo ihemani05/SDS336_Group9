@@ -1,3 +1,38 @@
+Dataset Intro: 
+
+“Our dataset contains over 230,000 professional football matches from multiple international leagues. 
+Each record represents a single match and includes variables describing the teams, their Elo ratings, recent form, betting odds, 
+in-game statistics like goals, shots, fouls, and cards, 
+as well as advanced features such as cluster probabilities that capture tempo and playing style.
+
+This makes the dataset quite rich: it doesn’t just capture outcomes, but also incorporates predictive indicators like Elo, bookmaker odds, and form, 
+along with performance measures like corners, fouls, and shots. 
+That combination allows us to test both descriptive hypotheses about how football is played and predictive ones about how well external ratings or odds align with reality.”
+
+Data Cleaning:
+
+“Before diving into analysis, we cleaned the dataset to ensure reliability. 
+We started by checking for missing values and found that some betting odds columns and a few match statistics had nulls. 
+To avoid bias, we dropped the columns with excessive missing data, and for smaller gaps we removed individual rows. 
+This way, we worked only with complete matches to avoid skewing results.
+
+We also converted key categorical variables like full-time result and half-time result into consistent encodings for later regression analysis. 
+For numeric variables, we verified ranges — for example, goals and cards stayed within realistic limits — 
+and created derived variables like total goals, Elo differences, and form differences to simplify our analysis.”
+
+Initial EDA Findings:
+
+“Our first round of exploratory data analysis revealed some clear patterns. 
+Looking at match outcomes, home wins were the most common result, followed by away wins, with draws being the least frequent. 
+This already suggested a home-field advantage.
+
+We also looked at goal distributions: most matches had between 2 and 3 goals, with very few scoreless games or high-scoring outliers above 6 goals. 
+In terms of discipline, yellow cards were far more common than reds, and fouls averaged around 10 to 15 per team per match. 
+When comparing leagues, some divisions consistently had higher scoring averages, while others leaned more defensive, confirming the stylistic differences across competitions.
+
+These initial insights gave us a foundation for building hypotheses — for example, about home advantage, the impact of red cards, the predictive value of Elo and odds, 
+and the role of discipline or tempo in shaping outcomes.”
+
 Hypothesis 1: Home Advantage Exists
 
 “When we look at the distribution of full-time results across all matches, home teams win more often than away teams. 
@@ -54,3 +89,43 @@ Hypothesis 9: Stronger Recent Form Increases Win Probability
 The boxplots show that teams with higher form differences tend to win more often, while those with lower form are more likely to lose. 
 The correlation values also confirm this — both Form3Diff and Form5Diff are positively associated with winning probability. 
 This suggests that recent momentum is indeed an important factor in predicting match results.”
+
+Hypothesis 10: Interaction between Elo and Form Predicts Upsets
+
+“For Hypothesis 10, we tested whether team strength (Elo rating difference) and recent form both predict outcomes. 
+The regression confirms both effects: every 100-point Elo advantage increases the odds of a home win by about 46%, 
+while each additional point of recent form adds another 5% to win probability. 
+This means long-term quality and short-term momentum are both critical factors, supporting the hypothesis that upsets can happen when form strongly favors the weaker side.”
+
+Hypothesis 11: Cards + Fouls Combined with Low Elo Magnify Losing Probability
+
+“For Hypothesis 11, we examined whether discipline interacts with team strength to affect outcomes. 
+The base regression shows what we’d expect: stronger teams, as measured by Elo, are more likely to win, while yellow and especially red cards hurt winning chances. 
+Each yellow card reduces win odds by about 8%, and a red card nearly halves the odds of winning. 
+Interestingly, fouls had a slight positive association, likely reflecting that stronger, more aggressive teams foul more often while still winning.
+
+When we included an interaction term between Elo and yellow cards, we found that yellows hurt weaker teams disproportionately. 
+In other words, discipline problems are far more costly for underdogs, because they can’t compensate with superior skill. 
+This interaction effect supports the hypothesis that cards and fouls magnify losing probability especially when Elo strength is low.”
+
+Hypotheis 12: “For Hypothesis 12, I tested whether bookmaker odds are perfectly calibrated to match actual outcomes. 
+
+To do this, I grouped matches by the implied probability of a home win and compared it to the observed win rate. 
+The results are largely consistent — as the implied probability increases, so does the actual win frequency. 
+This means the odds market is generally efficient.
+
+However, we did find some bias: in the highest probability range, home teams won about 74% of the time when bookmakers implied only 63–94%. 
+That indicates bookmakers slightly undervalue strong home favorites. 
+While the market overall is efficient, there may be profitable opportunities in betting on heavy favorites, since their win chances are a bit better than the odds suggest.”
+
+Hypothesis 13: Tempo & Match Clusters Predict Total Goals
+
+“For Hypothesis 13, I tested whether the tempo and style clusters provided in the dataset can predict total goals scored. 
+The regression shows that certain clusters are indeed associated with different scoring profiles. 
+Specifically, high tempo balanced matches, and matches visibly dominated by either home or away teams, significantly increase the number of goals scored. 
+In contrast, highly physical balanced games and low tempo home-oriented matches tend to produce fewer goals.
+
+However, the overall explanatory power of the model is very low, with an R-squared of just 0.001. 
+This means that while cluster membership is statistically significant, it explains only a tiny portion of goal variation. 
+In practical terms, these clusters highlight stylistic tendencies — fast and dominant play is linked to more goals, 
+while slow or physical play suppresses scoring — but they are not strong predictors on their own.”
