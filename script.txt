@@ -1,0 +1,56 @@
+Hypothesis 1: Home Advantage Exists
+
+“When we look at the distribution of full-time results across all matches, home teams win more often than away teams. 
+The count plot confirms that home wins are the most frequent outcome, followed by away wins and draws. 
+This supports the hypothesis that playing at home provides a measurable advantage.
+
+Hypothesis 2: Red Cards Increase the Likelihood of Losing
+
+“To test the impact of red cards, I compared match outcomes with and without red cards. 
+The stacked bar chart shows a clear shift: matches with red cards have a noticeably higher proportion of losses compared to those without. 
+The correlation analysis reinforces this — the presence of a red card is negatively correlated with winning, suggesting that losing a player significantly reduces a team’s chances 
+of success.”
+
+Hypothesis 3: Higher Elo Ratings Predict Better Outcomes
+
+“Elo ratings are designed to measure team strength, and the scatterplot of Home vs. Away Elo ratings confirms their predictive power. 
+Matches where the home team’s Elo rating is much higher tend to result in home wins, while the opposite is true for away teams. 
+The histogram of Elo differences shows that larger positive differences strongly align with home victories. 
+This suggests Elo is a reliable predictor of match outcomes.”
+
+Hypothesis 4: Higher Betting Odds Reflect True Match Probabilities
+
+“When analyzing betting odds, the boxplots reveal that winning teams consistently had lower average odds than losing teams, especially for home wins. 
+This means bookmakers’ odds are indeed capturing underlying probabilities. 
+The mean odds per outcome confirm this: lower odds correlate with higher likelihood of winning, indicating that the betting market is relatively efficient.”
+
+Hypothesis 5: First-half results are strong predictors of full-time results
+
+“When comparing half-time and full-time outcomes, the heatmap reveals a strong relationship. 
+Teams that lead at half-time usually maintain that advantage and win by full-time. 
+Similarly, half-time draws often stay draws or lead to narrow results. 
+This supports the idea that early momentum in a match is highly predictive of the eventual outcome.”
+
+
+Hypothesis 6: Fouls and Cards Negatively Affect Outcomes
+
+“The grouped bar chart of average fouls and cards by match result shows that losing teams consistently commit more fouls and receive more yellow and red cards compared to winners. 
+This suggests that undisciplined play not only disrupts performance but also contributes directly to worse results.”
+
+Hypothesis 7: Half-Time Score Strongly Predicts Full-Time Result
+
+“The heatmap of half-time versus full-time results shows strong diagonal patterns. 
+For example, if a team is leading at half-time, they are much more likely to go on and win the game. 
+Similarly, a half-time draw often continues to a full-time draw. This indicates that the first half of the match is highly predictive of the final outcome.”
+
+Hypothesis 8: Corner Dominance Relates to Match Success
+
+“The boxplot of corner differences by match result shows that teams winning the match also tend to win more corners. 
+While not as strong as Elo or form, this indicates that generating set-piece opportunities through corners is correlated with greater success.”
+
+Hypothesis 9: Stronger Recent Form Increases Win Probability
+
+“To explore whether recent form affects outcomes, I compared the difference in points accumulated over the last three and five games between home and away teams. 
+The boxplots show that teams with higher form differences tend to win more often, while those with lower form are more likely to lose. 
+The correlation values also confirm this — both Form3Diff and Form5Diff are positively associated with winning probability. 
+This suggests that recent momentum is indeed an important factor in predicting match results.”
