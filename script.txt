@@ -1,37 +1,96 @@
 Dataset Intro: 
 
-“Our dataset contains over 230,000 professional football matches from multiple international leagues. 
-Each record represents a single match and includes variables describing the teams, their Elo ratings, recent form, betting odds, 
-in-game statistics like goals, shots, fouls, and cards, 
-as well as advanced features such as cluster probabilities that capture tempo and playing style.
+“Our dataset contains over 230,000 professional football matches from a wide range of international leagues. 
+Outcome variables:
+• FTResult = full-time result with values H (home win), D (draw), A (away win).
+• FTHome / FTAway = goals scored by home/away at full time.
+• HTResult, HTHome, HTAway = the same for half-time.
 
-This makes the dataset quite rich: it doesn’t just capture outcomes, but also incorporates predictive indicators like Elo, bookmaker odds, and form, 
-along with performance measures like corners, fouls, and shots. 
-That combination allows us to test both descriptive hypotheses about how football is played and predictive ones about how well external ratings or odds align with reality.”
+Team strength & momentum:
+• HomeElo / AwayElo = pre-match Elo ratings (higher = stronger).
+• Form3Home / Form5Home / Form3Away / Form5Away = points from last 3/5 matches (3=win,1=draw,0=loss).
+
+Performance stats:
+• Home/AwayShots, Home/AwayTarget (shots on target), Home/AwayCorners, Home/AwayFouls, Home/AwayYellow, Home/AwayRed.
+
+Style clusters (match ‘archetypes’):
+• C_LTH, C_LTA, C_VHD, C_VAD, C_HTB, C_PHB = probabilities that a match falls into low-tempo, high-tempo, home/away-dominated, or highly-physical styles.”
 
 Data Cleaning:
 
-“Before diving into analysis, we cleaned the dataset to ensure reliability. 
-We started by checking for missing values and found that some betting odds columns and a few match statistics had nulls. 
-To avoid bias, we dropped the columns with excessive missing data, and for smaller gaps we removed individual rows. 
-This way, we worked only with complete matches to avoid skewing results.
+We first ensured every row had a valid MatchDate, teams, full-time goals, and full-time result; 
+rows missing these were dropped. Columns with >60% missing were removed to avoid unreliable signals. 
+For remaining gaps, numeric columns were filled with their median and categoricals with ‘Unknown’. 
+We standardized types (dates → datetime, outcomes → categorical) and created derived features to make analysis easier:
 
-We also converted key categorical variables like full-time result and half-time result into consistent encodings for later regression analysis. 
-For numeric variables, we verified ranges — for example, goals and cards stayed within realistic limits — 
-and created derived variables like total goals, Elo differences, and form differences to simplify our analysis.”
+TotalGoals = FTHome + FTAway, GoalDiff = FTHome – FTAway
+EloDiff = HomeElo – AwayElo, TargetDiff = HomeTarget – AwayTarget
+CornerDiff, FoulDiff, YellowDiff, RedDiff (home minus away)
+Form3Diff/Form5Diff = home form minus away form
+HomeWin = 1 if FTResult==‘H’ else 0
 
 Initial EDA Findings:
 
-“Our first round of exploratory data analysis revealed some clear patterns. 
-Looking at match outcomes, home wins were the most common result, followed by away wins, with draws being the least frequent. 
-This already suggested a home-field advantage.
+EDA Slide 1: Match Outcomes (H/D/A) - “We started by looking at match outcomes. In our dataset, a match can end in H = Home win, D = Draw, or A = Away win. 
+The bar chart shows that home wins are the most common, followed by away wins, with draws being the least frequent. 
+This already gives evidence of a home-field advantage in football, something we’ll explore in later hypotheses.”
 
-We also looked at goal distributions: most matches had between 2 and 3 goals, with very few scoreless games or high-scoring outliers above 6 goals. 
-In terms of discipline, yellow cards were far more common than reds, and fouls averaged around 10 to 15 per team per match. 
-When comparing leagues, some divisions consistently had higher scoring averages, while others leaned more defensive, confirming the stylistic differences across competitions.
+Block 2: Goals per Match
 
-These initial insights gave us a foundation for building hypotheses — for example, about home advantage, the impact of red cards, the predictive value of Elo and odds, 
-and the role of discipline or tempo in shaping outcomes.”
+“Next, we looked at the distribution of total goals scored per match. 
+Most games fall in the 2–3 goal range, while very high-scoring matches of 6+ goals or goalless matches are relatively rare. 
+When we break this down by outcome, home wins tend to feature more home goals on average, while draws are generally low-scoring affairs. 
+This helps us understand what ‘typical’ scoring looks like across the dataset.”
+
+Block 3: Discipline (Fouls & Cards)
+
+“Discipline is another key part of football. 
+The descriptive stats show that teams commit on average 10–13 fouls per match, while yellow cards are frequent, and red cards are rare. 
+The grouped bar chart confirms that no matter who wins the game, the away team seems to always have more fouls or cards given.
+
+Block 4: Shooting & Chance Creation
+
+“We then examined shooting and chance creation, focusing on shots, shots on target, and corners. 
+Distributions show wide variation across teams, but the boxplots of shot-on-target difference by result tell a clear story: 
+winners consistently create more chances than their opponents. 
+Draws cluster close to zero differences, while losing sides fall on the negative end. 
+This highlights the importance of attacking efficiency.”
+
+Block 5: Team Strength and Momentum (Elo & Form)
+
+“We also looked at team strength and momentum. Elo ratings are centered around an average of 1500 but spread across a wide range, reflecting different levels of team quality. 
+The difference between home and away Elo ratings gives us a measure of pre-match advantage.
+For momentum, we used Form3 and Form5, which count points earned in recent matches. 
+The distributions of form differences show that many games are balanced, but when one team has a strong recent run, that advantage often carries into the outcome.”
+
+Block 6: Betting Odds & Calibration
+
+“Another important perspective comes from bookmaker odds. We converted odds into implied probabilities and grouped them into bins. 
+In general, as the implied home win probability increases, the observed home win rate also increases. 
+This shows the market is well-calibrated overall. 
+
+Block 7: Style Clusters (Tempo & Physicality)
+
+“The dataset also includes cluster probabilities, which capture stylistic tendencies in matches — 
+like low tempo, high tempo, home- or away-dominated, or highly physical balance. 
+When we averaged these by outcome and correlated them with total goals, we found that high tempo and visibly dominated matches tend to produce more goals, 
+while low tempo or physical matches produce fewer. This connects style of play with scoring outcomes.”
+
+Block 8: Correlation Screening (What Drives Wins)
+
+“Finally, we looked at correlations between our engineered features and the binary outcome of a home win. 
+The strongest positive correlations come from Elo difference, shots on target difference, and form difference, 
+confirming that team strength, attacking efficiency, and momentum all drive results. 
+Negative correlations appear with yellow and red card differences, again underscoring the importance of discipline.”
+
+Block 9: Goal difference
+
+“We also looked at goal differences — the margin of victory or defeat. 
+The histogram shows that the distribution is centered around zero, meaning many matches are close. 
+Most games are decided by just one or two goals, with blowouts of 4+ goals being relatively rare.
+
+What’s also interesting is the asymmetry: positive differences, representing home wins, are more common than negative ones, 
+which is consistent with the home advantage we saw earlier. This reinforces that most matches are competitive, but home teams are slightly more likely to win by a larger margin.”
 
 Hypothesis 1: Home Advantage Exists
 
