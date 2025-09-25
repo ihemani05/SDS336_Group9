@@ -14,7 +14,8 @@ Performance stats:
 • Home/AwayShots, Home/AwayTarget (shots on target), Home/AwayCorners, Home/AwayFouls, Home/AwayYellow, Home/AwayRed.
 
 Style clusters (match ‘archetypes’):
-• C_LTH, C_LTA, C_VHD, C_VAD, C_HTB, C_PHB = probabilities that a match falls into low-tempo, high-tempo, home/away-dominated, or highly-physical styles.”
+• C_LTH, C_LTA, C_VHD, C_VAD, C_HTB, C_PHB = probabilities that a match falls into low-tempo, high-tempo, 
+home/away-dominated, or highly-physical styles.”
 
 Data Cleaning:
 
