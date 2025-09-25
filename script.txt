@@ -29,6 +29,8 @@ CornerDiff, FoulDiff, YellowDiff, RedDiff (home minus away)
 Form3Diff/Form5Diff = home form minus away form
 HomeWin = 1 if FTResult==‘H’ else 0
 
+This brought the total number of columns to 71
+
 Initial EDA Findings:
 
 EDA Slide 1: Match Outcomes (H/D/A) - “We started by looking at match outcomes. In our dataset, a match can end in H = Home win, D = Draw, or A = Away win. 
@@ -63,11 +65,6 @@ The difference between home and away Elo ratings gives us a measure of pre-match
 For momentum, we used Form3 and Form5, which count points earned in recent matches. 
 The distributions of form differences show that many games are balanced, but when one team has a strong recent run, that advantage often carries into the outcome.”
 
-Block 6: Betting Odds & Calibration
-
-“Another important perspective comes from bookmaker odds. We converted odds into implied probabilities and grouped them into bins. 
-In general, as the implied home win probability increases, the observed home win rate also increases. 
-This shows the market is well-calibrated overall. 
 
 Block 7: Style Clusters (Tempo & Physicality)
 
@@ -76,14 +73,7 @@ like low tempo, high tempo, home- or away-dominated, or highly physical balance.
 When we averaged these by outcome and correlated them with total goals, we found that high tempo and visibly dominated matches tend to produce more goals, 
 while low tempo or physical matches produce fewer. This connects style of play with scoring outcomes.”
 
-Block 8: Correlation Screening (What Drives Wins)
-
-“Finally, we looked at correlations between our engineered features and the binary outcome of a home win. 
-The strongest positive correlations come from Elo difference, shots on target difference, and form difference, 
-confirming that team strength, attacking efficiency, and momentum all drive results. 
-Negative correlations appear with yellow and red card differences, again underscoring the importance of discipline.”
-
-Block 9: Goal difference
+Block 8: Goal difference
 
 “We also looked at goal differences — the margin of victory or defeat. 
 The histogram shows that the distribution is centered around zero, meaning many matches are close. 
@@ -91,6 +81,13 @@ Most games are decided by just one or two goals, with blowouts of 4+ goals being
 
 What’s also interesting is the asymmetry: positive differences, representing home wins, are more common than negative ones, 
 which is consistent with the home advantage we saw earlier. This reinforces that most matches are competitive, but home teams are slightly more likely to win by a larger margin.”
+
+Block 9: Correlation Screening (What Drives Wins)
+
+“Finally, we looked at correlations between our engineered features and the binary outcome of a home win. 
+The strongest positive correlations come from Elo difference, shots on target difference, and form difference, 
+confirming that team strength, attacking efficiency, and momentum all drive results. 
+Negative correlations appear with yellow and red card differences, again underscoring the importance of discipline.”
 
 Hypothesis 1: Home Advantage Exists
 
