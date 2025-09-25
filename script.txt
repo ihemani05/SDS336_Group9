@@ -44,7 +44,8 @@ Block 2: Goals per Match
 
 “Next, we looked at the distribution of total goals scored per match. 
 Most games fall in the 2–3 goal range, while very high-scoring matches of 6+ goals or goalless matches are relatively rare. 
-When we break this down by outcome, home and away wins tend to feature the same home goals or away goals on average, while draws are generally low-scoring affairs. 
+When we break this down by outcome, home and away wins tend to feature the same home goals or away goals on average, 
+while draws are generally low-scoring affairs. 
 This helps us understand what ‘typical’ scoring looks like across the dataset.”
 
 Block 3: Discipline (Fouls & Cards)
@@ -63,7 +64,8 @@ Corners seem to have no impact on match result.
 
 Block 5: Team Strength and Momentum (Elo & Form)
 
-“We also looked at team strength and momentum. Elo ratings are centered around an average of 1500 but spread across a wide range, reflecting different levels of team quality. 
+“We also looked at team strength and momentum. Elo ratings are centered around an average of 1500 but spread across a wide range, 
+reflecting different levels of team quality. 
 The difference between home and away Elo ratings gives us a measure of pre-match advantage.
 For momentum, we used Form3 and Form5, which count points earned in recent matches. The diff is calculated by subtracting the home from the away. 
 The distributions of form differences show that many games are balanced, but when one team has a strong recent run, that advantage often carries into the outcome.”
@@ -72,7 +74,8 @@ Block 7: Style Clusters (Tempo & Physicality)
 
 “The dataset also includes cluster probabilities, which capture stylistic tendencies in matches — 
 like low tempo, high tempo, home- or away-dominated, or highly physical balance. 
-When we averaged these by outcome and correlated them with total goals, we found that high tempo and visibly dominated matches tend to produce more goals, 
+When we averaged these by outcome and correlated them with total goals, we found that high tempo and visibly dominated matches 
+tend to produce more goals, 
 while low tempo or physical matches produce fewer. This connects style of play with scoring outcomes.”
 
 Block 8: Goal difference
@@ -82,7 +85,8 @@ The histogram shows that the distribution is centered around zero, meaning many 
 Most games are decided by just one or two goals, with blowouts of 4+ goals being relatively rare.
 
 What’s also interesting is the asymmetry: positive differences, representing home wins, are more common than negative ones, 
-which is consistent with the home advantage we saw earlier. This reinforces that most matches are competitive, but home teams are slightly more likely to win by a larger margin.”
+which is consistent with the home advantage we saw earlier. This reinforces that most matches are competitive, 
+but home teams are slightly more likely to win by a larger margin.”
 
 Block 9: Correlation Screening (What Drives Wins)
 
@@ -127,7 +131,8 @@ This supports the idea that early momentum in a match is highly predictive of th
 
 Hypothesis 6: Fouls and Cards Negatively Affect Outcomes
 
-“The grouped bar chart of average fouls and cards by match result shows that losing teams consistently commit more fouls and receive more yellow and red cards compared to winners. 
+“The grouped bar chart of average fouls and cards by match result shows that losing teams consistently commit more fouls 
+and receive more yellow and red cards compared to winners. 
 This suggests that undisciplined play not only disrupts performance but also contributes directly to worse results.”
 
 Hypothesis 7: Half-Time Score Strongly Predicts Full-Time Result
