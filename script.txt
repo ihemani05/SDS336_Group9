@@ -33,15 +33,18 @@ This brought the total number of columns to 71
 
 Initial EDA Findings:
 
-EDA Slide 1: Match Outcomes (H/D/A) - “We started by looking at match outcomes. In our dataset, a match can end in H = Home win, D = Draw, or A = Away win. 
-The bar chart shows that home wins are the most common, followed by away wins, with draws being the least frequent. 
-This already gives evidence of a home-field advantage in football, something we’ll explore in later hypotheses.”
+Block 1: Match Outcomes (H/D/A)
+
+“We started by looking at match outcomes. In our dataset, a match can end in H = Home win, D = Draw, or A = Away win. 
+The bar chart shows that home wins are the most common, followed by away wins, with draws being the least frequent.
+If we look at the table to the right, theres almost a 75% chance that the home team comes out the game with points. 
+This already gives some evidence of a home-field advantage in football.
 
 Block 2: Goals per Match
 
 “Next, we looked at the distribution of total goals scored per match. 
 Most games fall in the 2–3 goal range, while very high-scoring matches of 6+ goals or goalless matches are relatively rare. 
-When we break this down by outcome, home wins tend to feature more home goals on average, while draws are generally low-scoring affairs. 
+When we break this down by outcome, home and away wins tend to feature the same home goals or away goals on average, while draws are generally low-scoring affairs. 
 This helps us understand what ‘typical’ scoring looks like across the dataset.”
 
 Block 3: Discipline (Fouls & Cards)
@@ -53,18 +56,17 @@ The grouped bar chart confirms that no matter who wins the game, the away team s
 Block 4: Shooting & Chance Creation
 
 “We then examined shooting and chance creation, focusing on shots, shots on target, and corners. 
-Distributions show wide variation across teams, but the boxplots of shot-on-target difference by result tell a clear story: 
-winners consistently create more chances than their opponents. 
-Draws cluster close to zero differences, while losing sides fall on the negative end. 
-This highlights the importance of attacking efficiency.”
+Distributions show wide variation across teams, with home teams having higher averages across the board.
+Looking at the boxplot, we see that when teams have higher average shots on target theres a higher likelyhood to win.
+An interesting thing to note is that when away teams match home teams averages for shots on target, they tend to win.
+Corners seem to have no impact on match result.
 
 Block 5: Team Strength and Momentum (Elo & Form)
 
 “We also looked at team strength and momentum. Elo ratings are centered around an average of 1500 but spread across a wide range, reflecting different levels of team quality. 
 The difference between home and away Elo ratings gives us a measure of pre-match advantage.
-For momentum, we used Form3 and Form5, which count points earned in recent matches. 
+For momentum, we used Form3 and Form5, which count points earned in recent matches. The diff is calculated by subtracting the home from the away. 
 The distributions of form differences show that many games are balanced, but when one team has a strong recent run, that advantage often carries into the outcome.”
-
 
 Block 7: Style Clusters (Tempo & Physicality)
 
