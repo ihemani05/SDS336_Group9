@@ -1,0 +1,70 @@
+{
+  "Classification_LogisticRegression": {
+    "best_params": {
+      "clf__C": 10.0
+    },
+    "metrics": {
+      "accuracy": 0.6477272727272727,
+      "log_loss": 0.624424805691364,
+      "roc_auc": 0.6924628972784879,
+      "f1_homewin": 0.534475841118817,
+      "brier": 0.2176882976675387,
+      "confusion_matrix": [
+        [
+          20543,
+          5433
+        ],
+        [
+          10811,
+          9325
+        ]
+      ]
+    },
+    "energy_Wh_train": 0.06117459704594997,
+    "energy_Wh_pred_1k": 7.294595321698665e-06,
+    "elapsed_train_s": 14.681903291027993,
+    "elapsed_pred_s": 0.0017507028772076796
+  },
+  "Classification_RandomForest": {
+    "best_params": {
+      "clf__max_depth": 10,
+      "clf__min_samples_leaf": 3,
+      "clf__n_estimators": 400
+    },
+    "metrics": {
+      "accuracy": 0.6446044413601666,
+      "log_loss": 0.6269582165183556,
+      "roc_auc": 0.6880593585117963,
+      "f1_homewin": 0.526632004621606,
+      "brier": 0.21895107937972413,
+      "confusion_matrix": [
+        [
+          20608,
+          5368
+        ],
+        [
+          11020,
+          9116
+        ]
+      ]
+    },
+    "energy_Wh_train": 1.3758626124996227,
+    "energy_Wh_pred_1k": 0.0001370657877487247,
+    "elapsed_train_s": 330.20702699990943,
+    "elapsed_pred_s": 0.032895789059693925
+  },
+  "Regression_Ridge": {
+    "best_params": {
+      "reg__alpha": 0.1
+    },
+    "metrics": {
+      "MAE": 1.3249588519503666,
+      "RMSE": 2.0906129102112456,
+      "R2": 0.4903198129498929
+    },
+    "energy_Wh_train": 0.0216130359369951,
+    "energy_Wh_pred_1k": 8.438136574712585e-06,
+    "elapsed_train_s": 5.187128624878824,
+    "elapsed_pred_s": 0.0020251527779310205
+  }
+}
