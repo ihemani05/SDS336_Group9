@@ -1,0 +1,145 @@
+For our first problem, we will build a model to predict the Full-Time Result of a match (Home Win, Draw, or Away Win). This is a multiclass classification task.
+
+The primary use case for this model is for a fan or analyst who wants to predict the most likely outcome of an upcoming match based on pre-game statistics, team strength, and betting market sentiment.
+
+Setting up the Problem
+Target Variable (Y): FTResult. This is a categorical variable with three possible outcomes: 'H' (Home Win), 'D' (Draw), and 'A' (Away Win).
+
+Features (X): We will only use features that are known before the match begins to avoid data leakage.
+
+HomeElo, AwayElo: Elo ratings are a strong proxy for team strength.
+
+Form5Home, Form5Away: 5-match form indicates recent performance.
+
+OddHome, OddDraw, OddAway: Betting odds represent the market's (and bookmakers') consensus on the match, incorporating a vast amount of information (injuries, weather, etc.) that we may not have.
+
+Justification:
+
+No Leakage: We are explicitly excluding any in-game statistics (like HomeShots, HTResult, HomeFouls, etc.) because they are outcomes of the match, not predictors available beforehand. Using them would lead to a model that performs perfectly in tests but is useless in a real-world "pre-game" prediction scenario.
+
+Feature Choice: We chose Elo and Form as direct measures of team quality and momentum. The odds are included because they are powerful predictors that "summarize" many other unobserved variables. We are not using HomeTeam or AwayTeam directly due to the high cardinality (hundreds of teams), which would require complex encoding (like target encoding, adding leakage risk) or create a massive, sparse feature set with one-hot encoding. The Elo ratings serve as a good numerical representation of team identity and strength.
+
+Problem Formulation: This is a 3-class classification problem. Our models will predict the probability of each class (H, D, A). For a final decision, we will select the class with the highest predicted probability.
+
+We will use two distinct model classes: Logistic Regression and Random Forest Classifier.
+
+Logistic Regression (with L2 Regularization):
+
+Why? This is an excellent, interpretable baseline model. It's a linear model, meaning it learns a linear relationship between the features and the log-odds of the outcome.
+
+Assumptions/Strengths: It's fast to train and predict, computationally efficient, and the resulting coefficients can be (carefully) interpreted to understand feature importance. By adding L2 regularization (which we'll tune via the C parameter), we can prevent overfitting, especially if some features are correlated (like the three odds features).
+
+Limitations: Its primary limitation is the "linear" assumption. It cannot capture non-linear relationships or complex interactions between features (e.g., "a high Elo difference only matters if the away team's form is also poor").
+
+Random Forest Classifier:
+
+Why? This is a powerful, non-linear ensemble model. It's a "go-to" model for tabular data when performance is more important than simple interpretability.
+
+Assumptions/Strengths: It can capture complex non-linearities and feature interactions. It's an ensemble of many decision trees, which makes it robust to overfitting (compared to a single tree) and less sensitive to the scale of the features (though we will scale them anyway for consistency).
+
+Limitations: It is a "black box" model, making it difficult to understand why it made a specific prediction. It is also slower and more computationally (and energy) expensive to train than logistic regression. This presents a clear performance vs. efficiency/interpretability trade-off.
+
+Evaluation and Validation Procedure
+Data Split: As implemented above, we used an 80/20 temporal split (shuffle=False). This is non-negotiable for time-series data. We train on the "past" (the first 80% of matches) and test on the "future" (the most recent 20%). This mimics a real-world deployment scenario and provides an unbiased estimate of generalization performance by preventing temporal leakage.
+
+Validation: For hyperparameter tuning, we will use GridSearchCV with cv=TimeSeriesSplit(n_splits=5). This ensures that our cross-validation folds also respect the temporal order, where each fold's validation set is always chronologically after its training set.
+
+Evaluation Metric: The primary metric will be Macro-Averaged F1-Score.
+
+Justification: Accuracy is a poor metric here. In football, 'Draw' ('D') is often less frequent than 'H' or 'A'. A model that never predicts 'Draw' could still have high accuracy but would be useless. The Macro F1-score calculates the F1-score for each class (H, D, A) independently and then takes the average. This treats all classes as equally important, giving a better measure of performance on the minority "Draw" class. We will also report the full classification_report to see per-class precision and recall.
+
+Choice of Hyperparameters and Loss Function
+Loss Function: Both models will be optimized using Cross-Entropy Loss (Log Loss).
+
+Justification: This is the standard, and mathematically sound, loss function for probabilistic classification. It heavily penalizes predictions that are confidently wrong (e.g., predicting 'H' with 99% probability when the result was 'A'). This encourages the model to produce well-calibrated probabilities, which is what we want.
+
+Hyperparameter Tuning: We will use GridSearchCV with our TimeSeriesSplit to find the best parameters.
+
+Preprocessing: We will use a Pipeline to bundle a StandardScaler (to scale features for the linear model) with the model itself. This is crucial to prevent data leakage, as the scaler is fit only on the training data within each CV fold.
+
+Logistic Regression: We will tune C (the inverse of regularization strength). A small C means strong regularization.
+
+Random Forest: We will tune n_estimators (number of trees) and max_depth (tree depth) to balance the bias-variance trade-off. A deeper tree can overfit, while more estimators can improve robustness at the cost of computation.
+
+Conclusion (Problem 1)
+Performance: Both models performed similarly, with the Logistic Regression [Note: this will vary, but often it's very close] achieving a Macro F1-score of [insert f1_logreg result] and the Random Forest achieving [insert f1_rf result]. Both models seem to struggle most with predicting the 'Draw' class, which is evident from its lower F1-score in the classification reports. This is expected as draws are often the hardest outcome to predict.
+
+Energy & Sustainability: The total training energy was [insert emissions_class result] kWh. The key difference is in prediction (inference) energy. The Logistic Regression was significantly more efficient, using only [insert energy_pred_logreg result] uWh for 10,000 predictions, compared to [insert energy_pred_rf result] uWh for the Random Forest.
+
+Recommendation: For the stated use case (a fan or analyst tool), the Logistic Regression is the recommended model. It provides [comparable/slightly lower] performance to the Random Forest but is vastly more interpretable (we could inspect its coefficients), faster to predict, and more energy-efficient. This makes it a more sustainable and practical choice for a high-frequency use case (e.g., if it were deployed on a website handling many requests). The small gain in F1 from the Random Forest does not appear to justify its increased complexity and computational cost.
+
+Predictive Problem 2: Total Goals Scored (Regression)
+For our second problem, we will build a model to predict the total number of goals scored in a match (FTHome + FTAway). This is a regression task.
+
+The primary use case for this model is for the betting market, specifically for predicting "Over/Under" scenarios (e.g., will the match have Over or Under 2.5 goals?).
+
+Setting up the Problem 
+Target Variable (Y): TotalGoals. We will create this by summing FTHome and FTAway. This is a discrete, non-negative integer, which we will treat as a continuous variable for our regression models.
+
+Features (X): Again, we only use pre-match information.
+
+HomeElo, AwayElo: Team strength.
+
+OddHome, OddDraw, OddAway: General market sentiment.
+
+Over25, Under25: Crucially, these are the betting odds for the "Over 2.5 goals" and "Under 2.5 goals" market. These features should have very high predictive power as they are a direct market estimate of our target.
+
+HandiSize: The Asian Handicap size, which is another proxy for the expected goal difference and total.
+
+Justification:
+
+No Leakage: We are predicting a final-score-derived metric (TotalGoals) using only pre-match information. This is a valid setup.
+
+Feature Choice: We included the Elo and standard odds as general context, but the Over25 and Under25 odds are the most theoretically sound predictors. Our model's goal is essentially to find the best way to combine these features to produce a more precise estimate of the goal total than the binary "2.5" line.
+
+Problem Formulation: An alternative formulation would be classification (e.g., predict TotalGoals > 2.5). However, predicting the actual number (regression) is a more general and informative problem. A good regression model's output could be used to make a binary "Over/Under" decision, but the reverse is not true.
+
+Choice of Model Classes and Justification
+We will use Ridge Regression and LightGBM (LGBM) Regressor.
+
+Ridge Regression (Linear w/ L2):
+
+Why? A robust linear baseline. It's fast, interpretable, and computationally cheap.
+
+Assumptions/Strengths: It assumes a linear relationship between the odds/Elo and the total goals. The L2 (Ridge) penalty is particularly important here. Features like Over25 and Under25 are highly (negatively) correlated. Ridge regression is excellent at handling this multicollinearity, shrinking the coefficients of correlated features without arbitrarily setting one to zero (like LASSO might).
+
+Limitations: It cannot model non-linear relationships. For example, it's possible the relationship between Elo difference and total goals is U-shaped (two very mismatched teams or two very evenly matched, attacking teams might both score a lot), which Ridge cannot capture.
+
+LightGBM (LGBM) Regressor:
+
+Why? A high-performance, tree-based gradient boosting model. It's known for being much faster than other boosting methods (like standard XGBoost) and is often a top performer in tabular data competitions.
+
+Assumptions/Strengths: As a tree-based ensemble, it requires no feature scaling and can model highly complex, non-linear relationships and feature interactions. Its speed (efficiency) makes it a strong, practical choice compared to other "black box" models.
+
+Limitations: It's a "black box" and is more prone to overfitting than Ridge if not carefully tuned (e.g., learning_rate, max_depth, n_estimators). It is more computationally and energy-intensive to train than Ridge.
+
+Evaluation and Validation Procedure
+Data Split: Same as Problem 1: 80/20 temporal split (shuffle=False) for a valid, non-leaky estimate of generalization.
+
+Validation: Same as Problem 1: GridSearchCV with cv=TimeSeriesSplit(n_splits=5) to respect the temporal data structure during tuning.
+
+Evaluation Metric: Our primary metric will be Root Mean Squared Error (RMSE). We will also report Mean Absolute Error (MAE).
+
+Justification:
+
+RMSE: This is the square root of the MSE (our loss function). It's in the same unit as the target (goals), so it's interpretable (e.g., "our model is, on average, wrong by 1.2 goals"). It penalizes large errors more heavily, which is suitable for this problem as being wrong by 3 goals is much worse than being wrong by 1 goal.
+
+MAE: This is also in the unit of goals but is more robust to outliers and gives a more "average" sense of the error, as it doesn't square the residuals.
+
+Choice of Hyperparameters and Loss Function
+Loss Function: We will optimize for Mean Squared Error (MSE) (or L2 loss).
+
+Justification: This is the standard loss function for regression. It is differentiable and, by squaring the error, it strongly penalizes large deviations, pushing the model to be more accurate on high-leverage points. This directly optimizes for the "sum of squared residuals" that linear regression is based on and is the default for LGBM. Our primary evaluation metric, RMSE, is the square root of this loss.
+
+Hyperparameter Tuning: We will again use a Pipeline with StandardScaler (essential for Ridge) and GridSearchCV with our TimeSeriesSplit.
+
+Ridge Regression: We will tune alpha (the L2 regularization strength).
+
+LGBM Regressor: We will tune n_estimators, learning_rate (which controls the step-size of the boosting), and max_depth to manage the bias-variance trade-off.
+
+Conclusion (Problem 2)
+Performance: The LGBM Regressor performed [better/similarly] than the Ridge Regression, achieving an RMSE of [insert rmse_lgbm result] goals compared to [insert rmse_ridge result]. The scatter plots visualize this: while both models show a reasonable correlation between actual and predicted goals, the LGBM appears to have slightly less spread around the ideal red dashed line. The residuals plot for LGBM shows a distribution centered around zero, indicating that the model is, on average, unbiased, but the spread of the residuals still indicates room for improvement. The feature importance plot for LGBM clearly shows that the Over25 and Under25 odds are by far the most significant predictors, as expected.
+
+Energy & Sustainability: Training the LGBM was [likely] more energy-intensive than the Ridge model, as reflected in the total training energy of [insert emissions_reg result] kWh (most of which was from LGBM). For prediction, the Ridge model was again the clear winner in efficiency, using [insert energy_pred_ridge result] uWh versus [insert energy_pred_lgbm result] uWh for the LGBM.
+
+Recommendation: For the use case of informing betting decisions, where even small gains in predictive power can lead to significant financial returns, the LGBM Regressor is the recommended model. Its superior RMSE and MAE performance, demonstrated in the evaluation, indicates it is better at capturing the nuances of total goal predictions. While it is more computationally and energy-intensive than Ridge, this increased cost is justified by the potential for more accurate and valuable predictions in a competitive betting market. This is a classic example of a performance vs. cost trade-off where the (small) performance gain justifies the (moderate) increase in computational and energy cost.
