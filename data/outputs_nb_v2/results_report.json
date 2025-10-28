@@ -66,5 +66,22 @@
     "energy_Wh_pred_1k": 8.438136574712585e-06,
     "elapsed_train_s": 5.187128624878824,
     "elapsed_pred_s": 0.0020251527779310205
+  },
+  "Regression_HistGradientBoosting": {
+    "best_params": {
+      "reg__learning_rate": 0.1,
+      "reg__max_depth": null,
+      "reg__max_leaf_nodes": 31,
+      "reg__min_samples_leaf": 20
+    },
+    "metrics": {
+      "MAE": 1.2554333819036696,
+      "RMSE": 1.9896473501767378,
+      "R2": 0.538360766568598
+    },
+    "energy_Wh_train": 0.12614100520828894,
+    "energy_Wh_pred_1k": 2.5189516847913567e-05,
+    "elapsed_train_s": 30.273841249989346,
+    "elapsed_pred_s": 0.0060454840434992566
   }
 }
