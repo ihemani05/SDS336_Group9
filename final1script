@@ -1,0 +1,111 @@
+Project Task 1 (Presentation): The Anatomy of an Upset
+This notebook outlines the first explanation task for the presentation, focusing on an inference problem as required by the project guidelines.
+
+1. Problem Definition and Overall Goal (5 pts)
+Project Title: The Anatomy of an Upset: Identifying In-Game Factors that Characterize "Against-the-Odds" Victories.
+
+Problem Type: This is a binary classification task framed as an inference problem.
+
+Target Variable: We will predict is_upset (1 if the pre-match favorite lost, 0 if the pre-match favorite won).
+
+Overall Goal: The primary goal is not to create a pre-match prediction model (which would rely on odds and Elo). Instead, the goal is to explain and interpret what happens during a match that leads to an upset.
+
+Inference Question: What in-game statistical factors (shots, fouls, cards, etc.) are the most important characteristics of an upset victory?
+
+Example Stakeholder: A club's strategic analysis department or a league's performance committee.
+
+Justification:
+
+The project prompt explicitly requires a focus on explanation for an inference or policy problem. Simply predicting a winner using pre-game odds is a straightforward prediction task, but it doesn't explain what happens on the pitch.
+
+This problem dictates our feature choices. We are intentionally using in-game (post-match) stats to characterize the outcome, not pre-game stats to predict it. This is a common and powerful approach in sports analytics for understanding how wins are achieved.
+
+By understanding the statistical "signature" of an upset, an analyst can answer questions like: "Are upsets typically a high-foul, defensive 'smash-and-grab'?" or "Are they 'earned' victories characterized by high shot volumes?" This provides direct, actionable understanding.
+
+Data, Choice of Features, and Outcome (5 pts)
+2.1. Load and Clean Data
+We begin by loading the data. To ensure data quality and statistical completeness, we will filter for the "Top 5" European leagues (England, Spain, Italy, Germany, France) and for seasons from 2010 onwards, where in-game data collection is more reliable.
+
+2.2. Feature Engineering: Defining the Outcome (y)
+Our outcome, is_upset, is defined using the pre-match betting odds. The "favorite" is the team with the lower odd. An upset occurs if the favorite loses.
+
+Justification: The output shows that "Upsets" (our positive class, 1) occur in 28.3% of matches. This is an imbalanced dataset (approx. 2.5:1), but not severely so. This imbalance justifies our decision to use class_weight='balanced' in our models to ensure they don't simply ignore the minority "upset" class.
+
+2.3. Feature Engineering: Defining the Features (X)
+This is the most important feature engineering step for our inference goal. Instead of using raw stats like "HomeShots" and "AwayShots", we must create features that are relative to the favorite and underdog. This makes our model's explanations directly interpretable.
+
+We will create differential features in the form of underdog_stat - favorite_stat.
+
+Justification: Our final features X are now perfectly set up for explanation. For example, a positive value for diff_shots means the underdog took more shots than the favorite. A negative coefficient for this feature in our model would have a clear, unambiguous interpretation: "If the underdog takes more shots than the favorite, they are less likely to win."    
+
+3. Predictive Model Setup (Two Model Classes) (5 pts)
+As required by the prompt, we will set up two different model classes.
+
+Model 1 (Interpretable): Logistic Regression. This is a linear, "white-box" model. Its coefficients are directly interpretable as log-odds, making it ideal for our primary explanation goal. We will use it with StandardScaler as linear models are sensitive to feature scales.
+
+Model 2 (Complex): Random Forest. This is a non-linear, "black-box" model. It can capture complex interactions between features. We will use it as a comparison and apply post-hoc explanation methods (SHAP) to interpret it.
+
+We apply class_weight='balanced' to both models to correct for the 28% class imbalance.
+
+4. Evaluation and Results (5 pts)
+For evaluation, standard "accuracy" is misleading for an imbalanced class problem. We will focus on metrics that are more aligned with our inference goal:
+
+ROC AUC: (Area Under the Receiver Operating Characteristic Curve) A good measure of the model's ability to separate the two classes.
+
+Average Precision (PR AUC): Excellent for imbalanced classes, as it focuses on the performance for the positive (and rare) "upset" class.
+
+Classification Report: We will inspect Recall for the "Upset" class. For an inference problem about what causes an upset, a good model must be able to find the upsets in the data (i.e., have high recall).
+
+Results Summary & Justification:
+
+Model Performance: The Logistic Regression (ROC AUC: 0.837) significantly outperforms the Random Forest (ROC AUC: 0.799). This is an excellent finding, as it means our simpler, more interpretable model is also our best-performing one.
+
+Recall is Key: The class_weight='balanced' strategy worked well for the Logistic Regression. Its recall for 'Upset (1)' is 0.76, meaning it correctly identifies 76% of all upsets. The Random Forest's recall is much lower at 0.52 (it misses almost half the upsets).
+
+Conclusion: For our inference goal of understanding what characterizes an upset, the Logistic Regression is the superior model. It is both more interpretable and better at correctly identifying the events we want to explain.
+
+5. Explanation and Interpretation of Results (10 pts)
+This is the core of the project. We will now interpret why the models made these decisions, focusing on our superior Logistic Regression model first.
+
+5.1. Explanation Method 1: Logistic Regression Coefficients (The "White-Box" Answer)
+This is our most direct and interpretable method. We extract the coefficients from the linear model. A positive coefficient means the feature increases the log-odds of an upset. The exponentiated coefficient (Odds Ratio) is even clearer: an odds ratio of 7.48 means the odds of an upset increase by 648% for each one-unit increase in the feature.
+
+nterpretation (Inference):
+
+diff_target (Odds Ratio: 7.48): This is the entire story. For every one additional shot on target the underdog has over the favorite, the odds of them winning (an upset) increase by 648%. This is an overwhelmingly strong and clear signal.
+
+diff_shots & diff_corners (Odds Ratios: ~0.55): This is the most fascinating finding. Both have strong negative coefficients. This means that controlling for shots on target, an underdog that has more (off-target) shots or more corners is less likely to cause an upset.
+
+diff_fouls (Odds Ratio: 1.03): This is slightly positive, suggesting a marginally more physical game from the underdog is associated with an upset.
+
+diff_red (Odds Ratio: 0.67): The negative coefficient shows that if the underdog gets one more red card than the favorite, their odds of winning decrease by ~33%.
+
+The "Anatomy of an Upset": This paints a clear tactical picture. An upset is not a game of sustained pressure where the underdog "earns" a win by peppering the goal (high diff_shots) or winning many corners. In fact, that style is associated with failed upsets. The signature of a successful upset is clinical finishing: the underdog likely soaks up pressure (conceding shots and corners) but is ruthlessly efficient with the few high-quality chances they create (high diff_target). It's a "smash-and-grab" victory.
+
+5.2. Explanation Method 2: Random Forest Feature Importance (MDI)
+Here we check the "black-box" model's feature importance. This (MDI) is less reliable than coefficients or SHAP as it only measures impurity reduction and not direction, but it's a useful comparison.
+
+Interpretation: The Random Forest agrees with the LR model that diff_target is the most important feature by a large margin (32% of importance). It gives more weight to diff_fouls and diff_shots, which is interesting. To understand the direction of these effects for the RF, we must use SHAP.
+
+5.3. Explanation Method 3: SHAP (for Black-Box Explanation)
+SHAP values tell us the direction and magnitude of each feature's effect for the "black-box" Random Forest model. This is the gold standard for interpreting complex models.
+
+(Note: We are running this on the RF model, which we already determined is worse than the LR model. However, it is useful for comparison, and in a real project, we would do this before concluding the LR model is better.)
+
+Final Interpretation (The "Anatomy of an Upset"):
+
+Global (Beeswarm Plot): The SHAP summary plot perfectly confirms the story from our superior Logistic Regression model.
+
+diff_target: This is the most important feature. High values (red dots, meaning underdog had more shots on target) have a large positive SHAP value, strongly pushing the prediction towards "Upset."
+
+diff_shots & diff_corners: These are the 2nd and 3rd most important features. High values (red dots) have large negative SHAP values. This confirms the 'smash-and-grab' hypothesis. An underdog dominating shots and corners is a sign of a failed upset (an 'Expected Win').
+
+diff_fouls: This is also negative. High (red) values for diff_fouls push the model away from an upset. This contradicts the LR model's small positive coefficient. Given the LR model's superior performance, we might trust its nuance more, but the overall signal from both models is that "fouling more" is not a key winning strategy.
+
+Answering the Prompt's "Individual Explanation": We can now answer the "explain to a patient" (or in our case, "explain to an analyst") scenario.
+
+Stakeholder: "Why did we (the favorite) lose to that underdog last week?"
+
+Our Answer: "By looking at our interpretive model (Logistic Regression), we can explain why. The stats show you 'dominated' the game in traditional metrics: you had 8 more shots (diff_shots = -8) and 12 more corners (diff_corners = -12). Our model correctly identifies these factors as making an upset less likely."
+
+"However, the underdog had 2 more shots on target (diff_target = +2). Our model shows that the 'shots on target' differential has an odds ratio of 7.48, which is over 13 times stronger than the negative effect of the 'shots' or 'corners' differential (Odds Ratios of ~0.55). Those two high-quality chances completely overwhelmed the negative effect of being dominated in general play. This wasn't a lucky win; it was a classic 'clinical' upset."
